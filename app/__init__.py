@@ -16,24 +16,30 @@ csrf = CSRFProtect()
 def create_app():
     app = Flask(__name__)
 
+    # Load secret key independently of database configuration
+    secret_key = os.getenv("SECRET_KEY")
+
+    if not secret_key:
+        raise RuntimeError("SECRET_KEY environment variable is required")
+
+    app.config["SECRET_KEY"] = secret_key
+
+    # Database configuration
     database_url = os.getenv("DATABASE_URL", "sqlite:///todo.db")
 
-    # Compatibility with some hosting providers
+    # Compatibility with hosting providers
     if database_url.startswith("postgres://"):
         database_url = database_url.replace(
             "postgres://", "postgresql://", 1
         )
 
-        app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
-    if not app.config["SECRET_KEY"]:
-        raise RuntimeError("SECRET_KEY environment variable is required")
-
+    # Cookie security
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["SESSION_COOKIE_SECURE"] = os.getenv("RENDER") == "true"
-    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     # Ensure SQLite database directory exists
     if database_url.startswith("sqlite:///"):
