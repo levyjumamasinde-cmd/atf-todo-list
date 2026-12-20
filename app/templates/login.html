@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login | ATF To-Do{% endblock %}
+
+{% block content %}
+<h1>Welcome back</h1>
+<p class="muted">Log in to access your personal lists.</p>
+
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email"
+           placeholder="you@example.com" required
+           value="{{ request.form.get('email', '') }}">
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required>
+
+    <button type="submit" class="submit">Log in</button>
+</form>
+
+<p class="muted">
+    Don't have an account?
+    <a class="link" href="{{ url_for('main.register') }}">Sign up</a>
+</p>
+{% endblock %}

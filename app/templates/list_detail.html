@@ -1,0 +1,128 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ todo_list.name }} | ATF To-Do{% endblock %}
+
+{% block content %}
+
+<a class="link" href="{{ url_for('main.dashboard') }}">
+    &larr; Back to Dashboard
+</a>
+
+<h1>{{ todo_list.name }}</h1>
+
+<p class="muted">
+    {{ todo_list.open_count }} open tasks out of {{ tasks|length }} total tasks.
+</p>
+
+<hr>
+
+<h3>Rename this list</h3>
+
+<form method="POST"
+      action="{{ url_for('main.rename_list', list_id=todo_list.id) }}"
+      class="create-form">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <input type="text"
+           name="name"
+           value="{{ todo_list.name }}"
+           maxlength="100"
+           required>
+
+    <button type="submit">Rename</button>
+</form>
+
+<hr>
+
+<h3>Add a task</h3>
+
+<form method="POST"
+      action="{{ url_for('main.create_task', list_id=todo_list.id) }}"
+      class="create-form">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <input type="text"
+           name="text"
+           placeholder="What needs to be done?"
+           maxlength="255"
+           required>
+
+    <button type="submit">+ Add Task</button>
+</form>
+
+<hr>
+
+<h2>Your Tasks</h2>
+
+{% if tasks %}
+
+    {% for task in tasks %}
+
+        <div class="task-row">
+
+            <form method="POST"
+                  action="{{ url_for('main.toggle_task', task_id=task.id) }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="checkbox"
+                       onchange="this.form.submit()"
+                       {% if task.is_done %}checked{% endif %}
+                       aria-label="Mark task as {% if task.is_done %}open{% else %}done{% endif %}">
+            </form>
+
+            <div class="task-content">
+
+                <div class="task-text {% if task.is_done %}completed{% endif %}">
+                    {{ task.text }}
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('main.edit_task', task_id=task.id) }}"
+                      class="task-edit">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="text"
+                           name="text"
+                           value="{{ task.text }}"
+                           maxlength="255"
+                           required>
+
+                    <button type="submit" class="secondary-button">
+                        Edit
+                    </button>
+                </form>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('main.delete_task', task_id=task.id) }}"
+                  onsubmit="return confirm('Delete this task?');">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="danger-button">
+                    Delete
+                </button>
+            </form>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p class="muted">
+        No tasks yet. Add your first task above!
+    </p>
+
+{% endif %}
+
+{% endblock %}

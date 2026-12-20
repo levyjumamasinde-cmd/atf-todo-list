@@ -1,0 +1,79 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | ATF To-Do{% endblock %}
+
+{% block content %}
+
+<h1>My To-Do Lists</h1>
+
+<p class="muted">
+    Welcome, {{ current_user.email }}. Organize your tasks and stay productive.
+</p>
+
+<h3>Create a new list</h3>
+
+<form method="POST"
+      action="{{ url_for('main.create_list') }}"
+      class="create-form">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <input type="text"
+           name="name"
+           placeholder="Enter your list name..."
+           maxlength="100"
+           required>
+
+    <button type="submit">+ Create List</button>
+</form>
+
+<hr>
+
+<h2>Your Lists ({{ lists|length }})</h2>
+
+{% if lists %}
+
+    {% for todo_list in lists %}
+
+        <div class="list-card">
+
+            <h3>{{ todo_list.name }}</h3>
+
+            <span class="count">
+                {{ todo_list.open_count }} open tasks
+            </span>
+
+            <div class="list-actions">
+
+                <a class="button"
+                   href="{{ url_for('main.view_list', list_id=todo_list.id) }}">
+                    Open List
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('main.delete_list', list_id=todo_list.id) }}"
+                      onsubmit="return confirm('Are you sure you want to delete this list and all its tasks?');">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="danger-button">
+                        Delete
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p class="muted">
+        You haven't created any lists yet. Create your first list above!
+    </p>
+
+{% endif %}
+
+{% endblock %}
