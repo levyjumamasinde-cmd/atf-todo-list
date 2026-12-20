@@ -24,7 +24,14 @@ def create_app():
             "postgres://", "postgresql://", 1
         )
 
-    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+        app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+
+    if not app.config["SECRET_KEY"]:
+        raise RuntimeError("SECRET_KEY environment variable is required")
+
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = os.getenv("RENDER") == "true"
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
